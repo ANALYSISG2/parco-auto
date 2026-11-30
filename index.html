@@ -67,8 +67,8 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px}
 </style>
 </head>
 <body><div class="wrap">
-<header><div><h1>Parco Auto</h1><div class="sub" id="upd"></div></div>
-<div style="display:flex;gap:8px"><button class="btn" id="dbx">Dropbox…</button><button class="btn" id="exp">Esporta JSON</button><button class="btn" id="imp">Importa JSON</button><input type="file" id="file" accept=".json" hidden></div></header>
+<header><div><h1>Parco Auto</h1><div class="sub" id="upd"></div><div class="sub" id="inbox"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="upl">📎 Carica documento</button><input type="file" id="uplf" multiple hidden><button class="btn" id="req">🔄 Chiedi aggiornamento</button><button class="btn" id="dbx">Dropbox…</button><button class="btn" id="exp">Esporta JSON</button><button class="btn" id="imp">Importa JSON</button><input type="file" id="file" accept=".json" hidden></div></header>
 <nav id="nav"></nav>
 <main id="app"></main></div>
 <div id="setup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;align-items:center;justify-content:center;padding:20px"><div class="sec" style="max-width:520px;width:100%"><h2>Collegamento a Dropbox</h2><div class="fields"><div class="f wide"><div class="l">App key Dropbox</div><input id="s_key" autocomplete="off"></div><div class="f wide"><div class="l">Percorso del file JSON</div><input id="s_path"></div><div class="f wide"><div class="l">Redirect URI da registrare nell'app Dropbox</div><div class="v" id="s_uri" style="font-family:ui-monospace,monospace;font-size:12px"></div></div></div><p class="note" id="s_info"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn" id="s_out">Esci da Dropbox</button><button class="btn" id="s_close">Chiudi</button><button class="btn pri" id="s_go">Collega</button></div></div></div>
@@ -284,6 +284,37 @@ async function dbxSave(){
   dirty=false;$('#msg').textContent='Salvato su Dropbox ✓';render();setTimeout(()=>$('#bar').classList.remove('show'),1500);
  }catch(e){$('#msg').textContent='Errore: '+e.message}
 }
+
+/* ---------- documenti da elaborare ---------- */
+const INBOX=()=>(LS('path')||DEF_PATH).replace(/\/[^\/]*$/,'')+'/_DA_ELABORARE';
+async function dbxUp(path,body,mode){
+ const r=await fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/octet-stream','Dropbox-API-Arg':apiArg({path,mode:mode||'add',autorename:true,mute:true})},body});
+ if(!r.ok)throw new Error(r.status+' '+await r.text());return r.json();
+}
+async function inboxRefresh(){
+ try{
+  const r=await fetch('https://api.dropboxapi.com/2/files/list_folder',{method:'POST',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify({path:INBOX()})});
+  if(r.status===409){$('#inbox').textContent='';return}
+  const j=await r.json();const f=(j.entries||[]).filter(e=>e['.tag']==='file');
+  const req=f.some(e=>e.name==='RICHIESTA_AGGIORNAMENTO.txt'),docs=f.filter(e=>e.name!=='RICHIESTA_AGGIORNAMENTO.txt').length;
+  $('#inbox').textContent=(docs?'📎 '+docs+' documenti da elaborare':'')+(req?(docs?' · ':'')+'🔄 aggiornamento richiesto: Claude lo elabora entro un\'ora (08–20)':'');
+ }catch(e){}
+}
+const ts=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())};
+$('#upl').onclick=()=>{if(!LS('refresh')){setupOpen('Collega Dropbox per caricare documenti.');return}$('#uplf').click()};
+$('#uplf').onchange=async e=>{
+ const fs=[...e.target.files];if(!fs.length)return;$('#upl').textContent='Caricamento…';
+ try{for(const f of fs)await dbxUp(INBOX()+'/'+ts()+'_'+f.name.replace(/[\\:*?"<>|]/g,'_'),f);$('#upl').textContent='✓ Caricati '+fs.length;
+  if(confirm('Documenti caricati. Vuoi chiedere subito a Claude di aggiornare i dati?'))await richiesta();}
+ catch(err){alert('Caricamento non riuscito: '+err.message)}
+ e.target.value='';setTimeout(()=>$('#upl').textContent='📎 Carica documento',2500);inboxRefresh();
+};
+async function richiesta(){
+ const nota=prompt('Nota per Claude (facoltativa), es. "polizza nuova della Jeep":','');if(nota===null)return;
+ await dbxUp(INBOX()+'/RICHIESTA_AGGIORNAMENTO.txt',new Blob(['Richiesta del '+new Date().toLocaleString('it-IT')+'\n'+(nota||'')+'\n']),'overwrite');
+ $('#req').textContent='✓ Richiesta inviata';setTimeout(()=>$('#req').textContent='🔄 Chiedi aggiornamento',3000);inboxRefresh();
+}
+$('#req').onclick=async()=>{if(!LS('refresh')){setupOpen('Collega Dropbox per inviare la richiesta.');return}try{await richiesta()}catch(err){alert('Richiesta non inviata: '+err.message)}};
 (async()=>{
  const q=new URLSearchParams(location.search);
  if(q.get('code')){
@@ -293,6 +324,7 @@ async function dbxSave(){
   catch(e){setupOpen('Accesso non riuscito: '+e.message);return}
  } else if(q.get('error')){history.replaceState(null,'',REDIR);setupOpen('Accesso annullato.');return}
  dbxBtn();
+ if(LS('refresh')){inboxRefresh();}
  if(LS('refresh'))dbxLoad().catch(e=>{dbxBtn('⚠︎ Dropbox');$('#upd').textContent='Dati in copia locale — errore Dropbox: '+e.message});
  else setupOpen('Primo avvio: inserisci la App key e premi Collega.');
 })();
