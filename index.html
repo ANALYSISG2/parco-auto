@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parco Auto">
+<meta name="robots" content="noindex">
+<title>Parco Auto</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#1b1c1e;--mut:#73747a;--line:#e7e4dd;--acc:#1f4e45;--red:#c0392b;--amb:#c77700;--grn:#2e8b57;
+--jeep:#3d5a2a;--mini:#b8862b;--camper:#2b5f8a;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#111214;--card:#1b1d20;--ink:#ececec;--mut:#9a9ca2;--line:#2b2e33;--acc:#7cc4b2;--red:#ff7b6b;--amb:#ffb648;--grn:#6fd39a;--sh:none}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Inter",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 60px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding:34px 0 22px}
+h1{margin:0;font-size:30px;letter-spacing:-.02em;font-weight:750}
+.sub{color:var(--mut);font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;font:inherit;font-size:14px;transition:.15s}
+.btn:hover{border-color:var(--mut)}.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media(prefers-color-scheme:dark){.btn.pri{color:#111}}
+nav{display:flex;gap:4px;background:var(--card);padding:5px;border-radius:14px;box-shadow:var(--sh);width:max-content;max-width:100%;overflow:auto;margin-bottom:26px;border:1px solid var(--line)}
+nav button{border:0;background:none;color:var(--mut);padding:9px 18px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;white-space:nowrap;display:flex;gap:8px;align-items:center}
+nav button.on{background:var(--ink);color:var(--bg)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:26px}
+.kpi{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--sh);border:1px solid var(--line)}
+.kpi .n{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:4px}.kpi .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:30px 0 12px;font-weight:650}
+.tl{background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid var(--line);overflow:hidden}
+.ti{display:grid;grid-template-columns:86px 1fr auto;gap:18px;align-items:center;padding:16px 22px;border-top:1px solid var(--line)}
+.ti:first-child{border-top:0}
+.date{text-align:center;border-radius:12px;padding:6px 0;background:var(--bg)}
+.date b{display:block;font-size:22px;line-height:1.1}.date span{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.05em}
+.ti .t{font-weight:600}.ti .m{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff;letter-spacing:.03em}
+.pill{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-red{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.p-amb{background:color-mix(in srgb,var(--amb) 16%,transparent);color:var(--amb)}
+.p-grn{background:color-mix(in srgb,var(--grn) 14%,transparent);color:var(--grn)}
+.p-mut{background:var(--line);color:var(--mut)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.vc{background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid var(--line);overflow:hidden;cursor:pointer;transition:transform .15s}
+.vc:hover{transform:translateY(-2px)}
+.vh{padding:20px 22px;color:#fff;position:relative}
+.vh .nm{font-size:19px;font-weight:700}.vh .yr{opacity:.8;font-size:13px}
+.plate{display:inline-flex;align-items:center;margin-top:12px;background:#fff;color:#111;border-radius:5px;font:700 15px/1 ui-monospace,monospace;letter-spacing:.08em;overflow:hidden;border:1.5px solid #111}
+.plate i{background:#1d4fb8;color:#fff;font-style:normal;font-size:9px;padding:5px 4px;align-self:stretch;display:flex;align-items:flex-end}
+.plate em{font-style:normal;padding:4px 9px}
+.vb{padding:14px 22px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}.f .v{font-size:14px;font-weight:550;word-break:break-word}
+.hero{border-radius:22px;padding:28px 30px;color:#fff;margin-bottom:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;align-items:flex-end;box-shadow:var(--sh)}
+.hero .nm{font-size:28px;font-weight:750;letter-spacing:-.02em}
+.hstats{display:flex;gap:26px;flex-wrap:wrap}.hstats div{font-size:12px;opacity:.85}.hstats b{display:block;font-size:20px;opacity:1}
+.sec{background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid var(--line);padding:20px 22px;margin-bottom:16px}
+.sec h2{margin:0 0 16px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px 22px}
+.f.wide{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.chip{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:500}
+input,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px}
+.null{color:var(--mut);font-style:italic;font-weight:400}
+.bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 20px;border-radius:14px;display:none;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:9}
+.bar.show{display:flex}.bar .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 30%,transparent)}.bar .btn.pri{background:var(--bg);color:var(--ink)}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){.wrap{padding:0 16px 60px}.ti{grid-template-columns:64px 1fr;}.ti>.pill{grid-column:2}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div><h1>Parco Auto</h1><div class="sub" id="upd"></div></div>
+<div style="display:flex;gap:8px"><button class="btn" id="dbx">Dropbox…</button><button class="btn" id="exp">Esporta JSON</button><button class="btn" id="imp">Importa JSON</button><input type="file" id="file" accept=".json" hidden></div></header>
+<nav id="nav"></nav>
+<main id="app"></main></div>
+<div id="setup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;align-items:center;justify-content:center;padding:20px"><div class="sec" style="max-width:520px;width:100%"><h2>Collegamento a Dropbox</h2><div class="fields"><div class="f wide"><div class="l">App key Dropbox</div><input id="s_key" autocomplete="off"></div><div class="f wide"><div class="l">Percorso del file JSON</div><input id="s_path"></div><div class="f wide"><div class="l">Redirect URI da registrare nell'app Dropbox</div><div class="v" id="s_uri" style="font-family:ui-monospace,monospace;font-size:12px"></div></div></div><p class="note" id="s_info"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn" id="s_out">Esci da Dropbox</button><button class="btn" id="s_close">Chiudi</button><button class="btn pri" id="s_go">Collega</button></div></div></div>
+<div class="bar" id="bar"><span id="msg"></span><button class="btn" id="undo">Annulla</button><button class="btn pri" id="save">Salva</button></div>
+<script type="application/json" id="data">{"meta":{"ultimo_aggiornamento":""},"veicoli":[],"promemoria_speciali":[]}</script>
+<script>
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+let D=JSON.parse(document.getElementById('data').textContent);
+const STANDALONE=true;
+try{const l=localStorage.getItem('parco_auto_cache');if(l)D=JSON.parse(l)}catch(e){}
+let tab='scadenze',edit=null,dirty=false;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LBL=s=>s.replace(/_/g,' ').replace(/\beur\b/,'(€)').replace(/\bkg\b/,'(kg)').replace(/^./,c=>c.toUpperCase());
+const today=new Date(new Date().toDateString());
+const fmtD=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const days=s=>Math.round((new Date(s)-today)/864e5);
+function fmt(v){
+ if(v===null||v===undefined||v==='')return '<span class="null">da fornire</span>';
+ if(typeof v==='boolean')return v?'Sì':'No';
+ if(Array.isArray(v))return v.map(x=>typeof x==='object'?esc(Object.entries(x).map(([a,b])=>a==='nome'?b:LBL(a)+': '+b).join(' — ')):esc(x)).join('<br>');
+ if(typeof v==='object')return esc(JSON.stringify(v));
+ return esc(/^\d{4}-\d{2}-\d{2}$/.test(v)?fmtD(v):v);
+}
+function scadenze(){
+ const out=[];
+ D.veicoli.forEach(v=>{
+  const a=v.assicurazione||{},b=v.bollo||{},r=v.revisione||{};
+  if(a.periodo_al)out.push({v,cosa:'Rinnovo assicurazione ('+(a.compagnia||'')+')',data:a.periodo_al,tipo:'pagamento',nota:a.pagamento_automatico?'pagamento automatico':(a.premio_eur?'premio € '+a.premio_eur:'')});
+  if(b.prossimo_pagamento_entro)out.push({v,cosa:'Bollo auto',data:b.prossimo_pagamento_entro,tipo:'pagamento',nota:b.importo_eur?'ultimo € '+b.importo_eur:''});
+  if(r.prossima_scadenza)out.push({v,cosa:'Revisione',data:r.prossima_scadenza,tipo:'intervento'});
+  else if(r.ultima&&r.periodicita_anni){const d=new Date(r.ultima);d.setFullYear(d.getFullYear()+r.periodicita_anni);const s=d.toISOString().slice(0,10);out.push({v,cosa:'Revisione (stimata da ultima nota)',data:s,tipo:'intervento',nota:'verificare data effettiva'})}
+  else out.push({v,cosa:'Revisione',data:null,tipo:'intervento',nota:r.nota||'dato mancante'});
+ });
+ (D.promemoria_speciali||[]).forEach(p=>out.push({v:D.veicoli.find(x=>x.id===p.veicolo)||{nome:p.veicolo,targa:''},cosa:p.testo,data:p.data,tipo:'promemoria'}));
+ return out.sort((x,y)=>(x.data||'9999').localeCompare(y.data||'9999'));
+}
+function stato(s,tipo){
+ if(!s)return '<span class="pill p-mut">manca data</span>';
+ const n=days(s),soglia=tipo==='intervento'?30:7;
+ if(n<0)return '<span class="pill p-red">scaduto da '+(-n)+' gg</span>';
+ if(n<=soglia)return '<span class="pill p-amb">tra '+n+' gg</span>';
+ return '<span class="pill p-grn">tra '+n+' gg</span>';
+}
+const COL={jeep:'var(--jeep)',mini:'var(--mini)',camper:'var(--camper)'};
+const col=v=>COL[v.id]||'var(--acc)';
+const grad=v=>'linear-gradient(135deg,'+col(v)+',color-mix(in srgb,'+col(v)+' 60%,#000))';
+const MES=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const plate=t=>'<span class="plate"><i>I</i><em>'+esc(t||'')+'</em></span>';
+const eur=n=>'€ '+Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderNav(){
+ const t=[['scadenze','Panoramica',null]].concat(D.veicoli.map(v=>[v.id,v.nome.split(' ').slice(0,2).join(' '),col(v)]));
+ $('#nav').innerHTML=t.map(([id,n,c])=>'<button data-t="'+esc(id)+'" class="'+(tab===id?'on':'')+'">'+(c?'<span class="dot" style="background:'+c+'"></span>':'')+esc(n)+'</button>').join('');
+ $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;edit=null;render();scrollTo(0,0)});
+ $('#upd').textContent='Ultimo aggiornamento '+fmtD(D.meta.ultimo_aggiornamento)+' · '+D.veicoli.length+' veicoli';
+}
+function costoAnnuo(v){const a=v.assicurazione||{},b=v.bollo||{};return (a.premio_eur||a.premio_annuo_eur||0)+(b.importo_eur||0)}
+function fieldHTML(k,x){
+ let v;
+ if(Array.isArray(x)&&x.length&&typeof x[0]==='object'){
+  v='<div class="chips">'+x.map(g=>'<span class="chip">'+esc(g.nome||'')+(g.premio_eur?' · '+eur(g.premio_eur):'')+(g.somma_eur?' · '+eur(g.somma_eur).replace(',00',''):'')+'</span>').join('')+'</div>';
+  return '<div class="f wide"><div class="l">'+esc(LBL(k))+'</div>'+v+'</div>';
+ }
+ if(Array.isArray(x)){return '<div class="f wide"><div class="l">'+esc(LBL(k))+'</div><div class="chips">'+x.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div></div>'}
+ if(typeof x==='number'&&/eur/.test(k))v=eur(x);else v=fmt(x);
+ const wide=typeof x==='string'&&x.length>60;
+ return '<div class="f'+(wide?' wide':'')+'"><div class="l">'+esc(LBL(k))+'</div><div class="v">'+v+'</div></div>';
+}
+function render(){
+ renderNav();
+ if(tab==='scadenze'){
+  const sc=scadenze();
+  const urg=sc.filter(s=>s.data&&days(s.data)<=(s.tipo==='intervento'?30:7)).length;
+  const next=sc.find(s=>s.data&&days(s.data)>=0);
+  const tot=D.veicoli.reduce((a,v)=>a+costoAnnuo(v),0);
+  const miss=sc.filter(s=>!s.data).length;
+  let h='<div class="kpis">'+
+   '<div class="kpi"><div class="l">Da gestire ora</div><div class="n" style="color:'+(urg?'var(--red)':'var(--grn)')+'">'+urg+'</div><div class="sub">scadute o entro soglia</div></div>'+
+   '<div class="kpi"><div class="l">Prossima scadenza</div><div class="n">'+(next?days(next.data)+' gg':'—')+'</div><div class="sub">'+(next?esc(next.cosa.split(' (')[0])+' · '+esc(next.v.nome.split(' ')[0]):'')+'</div></div>'+
+   '<div class="kpi"><div class="l">Costo annuo fisso</div><div class="n">'+eur(tot).replace(/,\d\d$/,'')+'</div><div class="sub">assicurazioni + bolli</div></div>'+
+   '<div class="kpi"><div class="l">Dati mancanti</div><div class="n" style="color:'+(miss?'var(--amb)':'var(--grn)')+'">'+miss+'</div><div class="sub">scadenze senza data</div></div></div>';
+  h+='<h3>Linea del tempo</h3><div class="tl">'+sc.map(s=>{
+   const d=s.data?s.data.split('-'):null;
+   return '<div class="ti"><div class="date">'+(d?'<b>'+(+d[2])+'</b><span>'+MES[+d[1]-1]+' '+d[0]+'</span>':'<b>?</b><span>manca</span>')+'</div>'+
+   '<div><div class="t">'+esc(s.cosa)+'</div><div class="m"><span class="tag" style="background:'+(s.v.id?col(s.v):'var(--mut)')+'">'+esc((s.v.nome||'').split(' ')[0])+'</span>'+(s.nota?esc(s.nota):'')+'</div></div>'+stato(s.data,s.tipo)+'</div>'}).join('')+'</div>';
+  h+='<h3>I veicoli</h3><div class="vgrid">'+D.veicoli.map(v=>{const l=v.libretto||{},a=v.assicurazione||{},b=v.bollo||{};
+   return '<div class="vc" data-go="'+esc(v.id)+'"><div class="vh" style="background:'+grad(v)+'"><div class="nm">'+esc(v.nome)+'</div><div class="yr">'+esc([l.alimentazione,l.potenza_cv?l.potenza_cv+' CV':null,l.prima_immatricolazione?l.prima_immatricolazione.slice(0,4):null].filter(Boolean).join(' · '))+'</div>'+plate(v.targa)+'</div>'+
+   '<div class="vb"><div class="f"><div class="l">Assicurazione</div><div class="v">'+esc((a.compagnia||'—').split(' (')[0])+'</div></div><div class="f"><div class="l">Scade</div><div class="v">'+fmt(a.periodo_al)+'</div></div>'+
+   '<div class="f"><div class="l">Bollo</div><div class="v">'+(b.pagato?'Pagato ✓':'Da pagare')+'</div></div><div class="f"><div class="l">Costo annuo</div><div class="v">'+eur(costoAnnuo(v))+'</div></div></div></div>'}).join('')+'</div>';
+  h+='<p class="note">Soglie di avviso: pagamenti 7 giorni, interventi (revisione, tagliandi, gomme) 30 giorni. Revisioni "stimate" calcolate dall\'ultima annotata sul libretto.</p>';
+  $('#app').innerHTML=h;
+  document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{tab=c.dataset.go;render();scrollTo(0,0)});
+  return;
+ }
+ const v=D.veicoli.find(x=>x.id===tab),l=v.libretto||{},a=v.assicurazione||{};
+ let h='<div class="hero" style="background:'+grad(v)+'"><div><div class="nm">'+esc(v.nome)+'</div>'+plate(v.targa)+'</div><div class="hstats">'+
+  [['Immatricolazione',l.prima_immatricolazione?l.prima_immatricolazione.slice(0,4):'—'],['Potenza',l.potenza_cv?l.potenza_cv+' CV':'—'],['Alimentazione',l.alimentazione||'—'],['Costo annuo',eur(costoAnnuo(v))]].map(([k,x])=>'<div>'+k+'<b>'+esc(x)+'</b></div>').join('')+'</div></div>';
+ const ICO={libretto:'📄',assicurazione:'🛡️',bollo:'🧾',revisione:'🔧'};
+ h+=['assicurazione','bollo','revisione','libretto'].map(sec=>{
+  const o=v[sec]||{};
+  if(edit===sec){
+   return '<div class="sec"><h2>'+ICO[sec]+' '+LBL(sec)+'<span><button class="btn" data-cancel>Chiudi</button> <button class="btn pri" data-ok>Applica</button></span></h2><div class="fields">'+
+    Object.entries(o).map(([k,x])=>{
+     const complex=x!==null&&typeof x==='object';
+     const val=complex?JSON.stringify(x,null,1):(x===null?'':String(x));
+     return '<div class="f'+(complex?' wide':'')+'"><div class="l">'+esc(LBL(k))+'</div>'+(complex?'<textarea data-k="'+esc(k)+'" data-j>'+esc(val)+'</textarea>':'<input data-k="'+esc(k)+'" data-type="'+(x===null?'null':typeof x)+'" value="'+esc(val)+'">')+'</div>'
+    }).join('')+'<div class="f"><div class="l">Nuovo campo</div><input id="nk" placeholder="nome"></div><div class="f"><div class="l">Valore</div><input id="nv" placeholder="valore"></div></div></div>';
+  }
+  return '<div class="sec"><h2>'+ICO[sec]+' '+LBL(sec)+'<button class="btn" data-edit="'+sec+'">Modifica</button></h2><div class="fields">'+Object.entries(o).map(([k,x])=>fieldHTML(k,x)).join('')+'</div></div>';
+ }).join('');
+ $('#app').innerHTML=h;
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{edit=b.dataset.edit;render()});
+ const c=document.querySelector('[data-cancel]');if(c)c.onclick=()=>{edit=null;render()};
+ const ok=document.querySelector('[data-ok]');if(ok)ok.onclick=()=>apply(v);
+}
+function conv(s,t){
+ s=s.trim();if(s==='')return null;
+ if(t==='boolean'||/^(sì|si|true|no|false)$/i.test(s)&&t!=='string')return /^(sì|si|true)$/i.test(s);
+ if((t==='number'||t==='null')&&/^-?\d+([.,]\d+)?$/.test(s))return parseFloat(s.replace(',','.'));
+ return s;
+}
+function apply(v){
+ const o=v[edit];
+ try{
+  document.querySelectorAll('#app [data-k]').forEach(el=>{
+   const k=el.dataset.k;
+   o[k]=el.hasAttribute('data-j')?(el.value.trim()?JSON.parse(el.value):null):conv(el.value,el.dataset.type);
+  });
+ }catch(e){alert('Errore nel formato di un campo elenco: '+e.message);return}
+ const nk=$('#nk').value.trim();if(nk)o[nk.replace(/\s+/g,'_').toLowerCase()]=conv($('#nv').value,'null');
+ edit=null;markDirty();render();
+}
+function markDirty(){dirty=true;$('#bar').classList.add('show');$('#msg').textContent='Modifiche non salvate'}
+function buildHTML(){
+ D.meta.ultimo_aggiornamento=new Date().toISOString().slice(0,10);
+ const json=JSON.stringify(D,null,1).replace(/</g,'\\u003c');
+ return SRC.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+}
+let art=null;
+
+$('#save').onclick=()=>dbxSave();
+$('#undo').onclick=()=>location.reload();
+let dl=null;
+$('#exp').onclick=async()=>{
+ const data=JSON.stringify(D,null,2);
+ if(dl){try{await dl.save({filename:'parco_auto.json',data});return}catch(e){}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='parco_auto.json';a.click();
+};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.veicoli)throw new Error('manca "veicoli"');D=j;tab='scadenze';markDirty();render()}catch(err){alert('File non valido: '+err.message)}};
+
+/* ---------- Dropbox (OAuth PKCE, nessun server) ---------- */
+const DEF_PATH='/PERSONALE/02_DOCUMENTI_AMMINISTRATIVI/03 MACCHINA - MOTO/parco_auto.json';
+const LS=k=>localStorage.getItem('pa_'+k),LSset=(k,v)=>v==null?localStorage.removeItem('pa_'+k):localStorage.setItem('pa_'+k,v);
+const REDIR=location.origin+location.pathname;
+let TOK=null,REV=null;
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const apiArg=o=>JSON.stringify(o).replace(/[\u007f-￿]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+function setupOpen(msg){$('#setup').style.display='flex';$('#s_key').value=LS('key')||'';$('#s_path').value=LS('path')||DEF_PATH;$('#s_uri').textContent=REDIR;$('#s_info').textContent=msg||(LS('refresh')?'Collegato a Dropbox.':'Non collegato.')}
+$('#dbx').onclick=()=>setupOpen();$('#s_close').onclick=()=>$('#setup').style.display='none';
+$('#s_out').onclick=()=>{LSset('refresh',null);TOK=null;dbxBtn();setupOpen('Disconnesso.')};
+$('#s_go').onclick=async()=>{
+ const key=$('#s_key').value.trim();if(!key){$('#s_info').textContent='Inserisci la App key.';return}
+ LSset('key',key);LSset('path',$('#s_path').value.trim()||DEF_PATH);
+ const ver=b64u(crypto.getRandomValues(new Uint8Array(48)));sessionStorage.setItem('pa_ver',ver);
+ const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+ location.href='https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:key,response_type:'code',code_challenge:ch,code_challenge_method:'S256',redirect_uri:REDIR,token_access_type:'offline'});
+};
+async function tokenReq(p){
+ const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams(Object.assign({client_id:LS('key')},p))});
+ const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||r.status);return j;
+}
+async function token(){
+ if(TOK&&TOK.exp>Date.now()+60e3)return TOK.v;
+ const rt=LS('refresh');if(!rt)throw new Error('non collegato');
+ const j=await tokenReq({grant_type:'refresh_token',refresh_token:rt});TOK={v:j.access_token,exp:Date.now()+j.expires_in*1000};return TOK.v;
+}
+function dbxBtn(txt){$('#dbx').textContent=txt||(LS('refresh')?'☁︎ Dropbox':'Collega Dropbox');$('#dbx').classList.toggle('pri',!LS('refresh'))}
+async function dbxLoad(){
+ dbxBtn('☁︎ Caricamento…');
+ const r=await fetch('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{Authorization:'Bearer '+await token(),'Dropbox-API-Arg':apiArg({path:LS('path')||DEF_PATH})}});
+ if(!r.ok)throw new Error('lettura '+r.status+' '+await r.text());
+ try{REV=JSON.parse(r.headers.get('Dropbox-API-Result')).rev}catch(e){REV=null}
+ const j=JSON.parse(await r.text());if(!j.veicoli)throw new Error('il file non contiene "veicoli"');
+ D=j;localStorage.setItem('parco_auto_cache',JSON.stringify(D));dirty=false;$('#bar').classList.remove('show');render();dbxBtn('☁︎ Sincronizzato');
+}
+async function dbxSave(){
+ if(!LS('refresh')){setupOpen('Collega Dropbox per salvare.');return}
+ $('#msg').textContent='Salvataggio…';
+ D.meta.ultimo_aggiornamento=new Date().toISOString().slice(0,10);
+ const body=JSON.stringify(D,null,2)+'\n';
+ try{
+  const mode=REV?{'.tag':'update',update:REV}:'overwrite';
+  const r=await fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/octet-stream','Dropbox-API-Arg':apiArg({path:LS('path')||DEF_PATH,mode,mute:true})},body});
+  if(r.status===409){$('#msg').textContent='Il file è stato modificato altrove: ricarico i dati, ripeti la modifica';setTimeout(()=>dbxLoad().catch(()=>{}),1500);return}
+  if(!r.ok)throw new Error(r.status+' '+await r.text());
+  REV=(await r.json()).rev;localStorage.setItem('parco_auto_cache',JSON.stringify(D));
+  dirty=false;$('#msg').textContent='Salvato su Dropbox ✓';render();setTimeout(()=>$('#bar').classList.remove('show'),1500);
+ }catch(e){$('#msg').textContent='Errore: '+e.message}
+}
+(async()=>{
+ const q=new URLSearchParams(location.search);
+ if(q.get('code')){
+  history.replaceState(null,'',REDIR);
+  try{const j=await tokenReq({grant_type:'authorization_code',code:q.get('code'),code_verifier:sessionStorage.getItem('pa_ver'),redirect_uri:REDIR});
+   LSset('refresh',j.refresh_token);TOK={v:j.access_token,exp:Date.now()+j.expires_in*1000};}
+  catch(e){setupOpen('Accesso non riuscito: '+e.message);return}
+ } else if(q.get('error')){history.replaceState(null,'',REDIR);setupOpen('Accesso annullato.');return}
+ dbxBtn();
+ if(LS('refresh'))dbxLoad().catch(e=>{dbxBtn('⚠︎ Dropbox');$('#upd').textContent='Dati in copia locale — errore Dropbox: '+e.message});
+ else setupOpen('Primo avvio: inserisci la App key e premi Collega.');
+})();
+
+render();
+</script>
+</body>
+</html>
